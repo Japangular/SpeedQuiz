@@ -55,8 +55,6 @@ export class DeckShelfComponent implements OnInit {
   selectedDecks: Map<string, DeckSelection> = new Map();
 
   private deckStore = inject(DeckStore);
-  private static readonly INITIAL_BATCH_SIZE = 30;
-
   private deckTransfer = inject(DeckTransferService);
   private deckTimer = inject(DeckTimerService);
 
@@ -137,13 +135,11 @@ export class DeckShelfComponent implements OnInit {
     this.deckShelfService.loadDeck(deck.id).subscribe({
       next: (deckContent) => {
         this.loadingDeckId = null;
-
-        const provisioned = this.provisionSingleDeck(deckContent);
         localStorage.setItem('japangular_last_deck', JSON.stringify({
           deckId: deck.id,
           deckName: deck.name
         }));
-        this.deckStore.loadDeck(provisioned, deck.name, deck.id);
+        this.deckStore.loadDeck(deckContent, deck.name, deck.id);
         this.router.navigate(['/quiz']);
       },
       error: (err) => {
@@ -164,10 +160,7 @@ export class DeckShelfComponent implements OnInit {
     if (this.selectedDecks.has(deck.id)) {
       this.selectedDecks.delete(deck.id);
     } else {
-      this.selectedDecks.set(deck.id, {
-        deck,
-        maxCards: DeckShelfComponent.INITIAL_BATCH_SIZE
-      });
+      this.selectedDecks.set(deck.id, {deck});
     }
   }
 
@@ -219,13 +212,6 @@ export class DeckShelfComponent implements OnInit {
         console.error('Failed to load mixed decks', err);
       }
     });
-  }
-
-  private provisionSingleDeck(deckContent: DeckContent): DeckContent {
-    return {
-      properties: deckContent.properties,
-      cards: deckContent.cards.slice(0, DeckShelfComponent.INITIAL_BATCH_SIZE)
-    };
   }
 
   private provisionMultiDeck(
