@@ -38,7 +38,7 @@ export class AnkiImportComponent {
     this.file.set(f);
     // Suggest a deck name from the filename if user hasn't typed one
     if (f && !this.deckName().trim()) {
-      this.deckName.set(f.name.replace(/\.(apkg|db|anki2|anki21)$/i, ''));
+      this.deckName.set(f.name.replace(/\.(apkg|db|anki2|anki21|anki21b|.colpkg)$/i, ''));
     }
   }
 

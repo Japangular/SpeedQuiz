@@ -16,6 +16,7 @@ import {DeckStore} from '../../store/deck.store';
 import {QUIZ_API_TOKEN} from '../../interfaces/quiz-api';
 import {MatTooltip} from '@angular/material/tooltip';
 import {DragDropModule, CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
+import {FieldOrderService} from '../quiz/model/field-order.service';
 
 export interface DeckCard {
   [key: string]: string;
@@ -47,6 +48,7 @@ export class ExtractCardsFromUrlComponent {
   private router = inject(Router);
   private deckStore = inject(DeckStore);
   private quizApi = inject(QUIZ_API_TOKEN);
+  private fieldOrder = inject(FieldOrderService);
 
   @ViewChild(MatStepper) stepper!: MatStepper;
 
@@ -136,7 +138,7 @@ export class ExtractCardsFromUrlComponent {
     this.questionKey = activeColumns.find(c => c.role === 'question')!.header;
     this.answerKeys = activeColumns.filter(c => c.role === 'answer').map(c => c.header);
     this.hiraganaKeys = activeColumns.filter(c => c.role === 'hiragana').map(c => c.header);
-    this.answerOrder = [...this.answerKeys, ...this.hiraganaKeys];
+    this.answerOrder = this.fieldOrder.orderFor([...this.answerKeys, ...this.hiraganaKeys]);
 
     this.deckHasLevels = this.parseResult.hasLevels;
 
@@ -152,6 +154,11 @@ export class ExtractCardsFromUrlComponent {
     });
 
     this.snackBar.open(`${this.deckCards.length} cards ready for review`, 'OK', {duration: 3000});
+  }
+
+  /** "Looks good": this is now the order for every deck with these answer fields. */
+  confirmOrder(): void {
+    this.fieldOrder.saveOrder(this.answerOrder);
   }
 
   drop(event: CdkDragDrop<string[]>): void {

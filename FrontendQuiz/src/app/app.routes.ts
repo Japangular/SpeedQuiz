@@ -16,6 +16,7 @@ import {inject} from '@angular/core';
 import {AnkiImportComponent} from './features/anki-import/anki-import.component';
 import {SettingsComponent} from './features/settings/settings.component';
 import {LearnBoardComponent} from './features/learn/learn-board/learn-board.component';
+import {LevelPickerComponent} from './features/level-picker/level-picker.component';
 
 export const routes: Routes = [
   {
@@ -46,6 +47,11 @@ export const routes: Routes = [
         path: 'deckShelf',
         component: DeckShelfComponent,
         data: {label: 'DeckShelf', icon: 'view_quilt'}
+      },
+      {
+        path: 'level picker',
+        component: LevelPickerComponent,
+        data: {label: 'Levels', icon: 'layers'}
       },
       {
         path: 'settings',

@@ -1,0 +1,125 @@
+/* Same column as the deck shelf, so the two pages line up. */
+.level-picker {
+  max-width: 720px;
+  margin: 24px auto 0;
+  padding: 0 16px;
+}
+
+.section-title {
+  margin: 24px 0 8px;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+section:first-child .section-title { margin-top: 0; }
+
+.notice {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
+}
+
+.notice p { margin: 0 0 8px; }
+
+.dim,
+.set-detail,
+.count { color: var(--mat-sys-on-surface-variant, #5f5f5f); }
+
+.footnote {
+  margin: 12px 0 0;
+  font-size: .875rem;
+}
+
+.footnote a { color: inherit; }
+
+/* ── study sets ──────────────────────────────────────────────────────────── */
+
+.set-list {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+
+/* Wraps: on a narrow screen the buttons drop below the name instead of
+   squeezing it to "WK Kanjis…", which would make every set look the same. */
+.set-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  padding: 6px 8px 6px 16px;
+}
+
+.set-text {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.set-name { overflow-wrap: anywhere; }
+
+.set-detail { font-size: .875rem; }
+
+.set-actions {
+  display: flex;
+  margin-left: auto;
+}
+
+.unavailable .set-name { color: var(--mat-sys-on-surface-variant, #5f5f5f); }
+
+/* ── level checkboxes ────────────────────────────────────────────────────── */
+
+mat-expansion-panel-header mat-icon { margin-right: 8px; }
+
+/* The deck name gets the room; the count keeps to one line beside it. */
+mat-panel-title { flex: 1 1 auto; }
+
+mat-panel-description {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
+.deck-tools {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.count {
+  margin-left: 6px;
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── selection bar ───────────────────────────────────────────────────────── */
+
+/* Sticks to the bottom edge of the scrolling page, so Learn and Quiz stay in
+   reach however many decks are open above it. */
+.selection-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 12px 16px;
+  border-radius: 12px 12px 0 0;
+  background: var(--mat-sys-surface-container-high, #ececec);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, .18);
+}
+
+.selection-text {
+  flex: 1 1 200px;
+  min-width: 0;
+}

@@ -21,6 +21,7 @@ import {buildDeck, Deck, EMPTY_DECK} from '../../quiz/utils/quiz-session';
 import {DEFAULT_LEARN_FLOW, isLearnFlow, LEARN_FLOWS, LearnFlow, learnFlowLabel, nextLearnIndex} from '../learn-flow';
 import {LearnArrival, quizDeckKey} from '../learn-navigation';
 import {LearnSlotComponent} from '../learn-slot/learn-slot.component';
+import {DeckLoaderService} from '../../study-sets/deck-loader.service';
 
 const FLOW_KEY = 'learn_level_flow';
 
@@ -60,7 +61,7 @@ interface AnswerSlotView {
 export class LearnBoardComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly shelf = inject(DeckShelfService);
+  private readonly shelf = inject(DeckLoaderService);
   private readonly deckStore = inject(DeckStore);
   private readonly fieldOrderService = inject(FieldOrderService);
 
@@ -145,7 +146,7 @@ export class LearnBoardComponent {
       this.properties = result.deck.properties;
       this.mode = {
         ...this.mode,
-        answerFields: this.fieldOrderService.orderedAnswerFields(result.id, result.deck.properties),
+        answerFields: this.fieldOrderService.orderedAnswerFields(result.deck.properties),
       };
 
       const deck = buildDeck(mapDeck(result.deck));
@@ -206,7 +207,7 @@ export class LearnBoardComponent {
    */
   private loadContent(id: string): Observable<DeckContent> {
     const held = this.quizDeck() === id ? this.deckStore.deck() : null;
-    return held ? of(held) : this.shelf.loadDeck(id);
+    return held ? of(held) : this.shelf.load(id);
   }
 
   private quizDeck(): string | undefined {

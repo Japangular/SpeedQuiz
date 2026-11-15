@@ -135,7 +135,7 @@ export class QuizBoardComponent implements AfterViewInit, OnDestroy {
       if (deckId !== this.lastDeckId) {
         this.lastDeckId = deckId;
         this.settings.attachDeck(deckId);
-        this.fieldOrder = this.fieldOrderService.orderedAnswerFields(deckId, this.deckStore.properties());
+        this.fieldOrder = this.fieldOrderService.orderedAnswerFields(this.deckStore.properties());
       }
 
       this.currentSlots = cardToSlots(card, this.buildMode(), this.deckStore.properties());
@@ -261,7 +261,7 @@ export class QuizBoardComponent implements AfterViewInit, OnDestroy {
 
   onReorder(event: CdkDragDrop<string[]>): void {
     moveItemInArray(this.fieldOrder, event.previousIndex, event.currentIndex);
-    this.fieldOrderService.saveOrder(this.deckStore.deckId(), this.fieldOrder);
+    this.fieldOrderService.saveOrder(this.fieldOrder);
     if (this.currentCard) {
       this.currentSlots = cardToSlots(this.currentCard, this.buildMode(), this.deckStore.properties());
     }

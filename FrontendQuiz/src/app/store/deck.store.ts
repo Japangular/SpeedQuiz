@@ -1,8 +1,9 @@
 import {computed, inject} from '@angular/core';
 import {signalStore, withState, withComputed, withMethods, patchState, withHooks} from '@ngrx/signals';
-import { DeckContent, PropertyType } from '../models/deck.model';
+import {DeckContent, PropertyType} from '../models/deck.model';
 import {DeckShelfService} from '../features/deck-shelf/deck-shelf.service';
 import {LocalProfileService} from '../user-store-management/local-profile.service';
+import {DeckLoaderService} from '../features/study-sets/deck-loader.service';
 
 export interface DeckStoreState {
   deck: DeckContent | null;
@@ -17,7 +18,7 @@ const initialState: DeckStoreState = {
 };
 
 export const DeckStore = signalStore(
-  { providedIn: 'root' },
+  {providedIn: 'root'},
 
   withState(initialState),
 
@@ -29,27 +30,35 @@ export const DeckStore = signalStore(
 
   withMethods((store) => ({
     loadDeck(deck: DeckContent, name: string, id?: string): void {
-      patchState(store, { deck, deckName: name, deckId: id });
+      patchState(store, {deck, deckName: name, deckId: id});
     },
     getCurrentDeckForSave(): { name: string; content: DeckContent } | null {
       const deck = store.deck();
       if (!deck) return null;
-      return { name: store.deckName(), content: deck };
+      return {name: store.deckName(), content: deck};
     },
   })),
 
   withHooks((store) => {
-    const deckShelfService = inject(DeckShelfService);
+    const deckLoaderService = inject(DeckLoaderService);
     const localService = inject(LocalProfileService);
+
 
     return {
       onInit() {
         const last = localStorage.getItem('japangular_last_deck');
         if (last && store.cards().length === 0) {
-          const { deckId, deckName } = JSON.parse(last);
+          const {deckId, deckName} = JSON.parse(last);
           if (localService.getToken()) {
-            deckShelfService.loadDeck(deckId).subscribe(content => {
-              store.loadDeck(content, deckName, deckId);
+            deckLoaderService.load(deckId).subscribe({
+              next: (content) => {
+                store.loadDeck(content, deckName, deckId);
+              },
+              error: (err) => {
+                if (err?.status === 404) {
+                  localStorage.removeItem('japangular_last_deck');
+                }
+              },
             });
           }
         }

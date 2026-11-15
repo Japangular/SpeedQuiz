@@ -265,7 +265,7 @@
 
         <div class="step-actions">
           <button mat-button color="accent" matStepperPrevious>Back to review</button>
-          <button mat-raised-button color="primary" matStepperNext>Looks good</button>
+          <button mat-raised-button color="primary" matStepperNext (click)="confirmOrder()">Looks good</button>
         </div>
       </ng-template>
     </mat-step>

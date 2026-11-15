@@ -1,0 +1,150 @@
+<div class="level-picker">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading decks" />
+  } @else if (error(); as message) {
+    <mat-card class="notice" role="alert">
+      <mat-icon color="warn" aria-hidden="true">error_outline</mat-icon>
+      <span>{{ message }}</span>
+    </mat-card>
+  } @else if (decks().length === 0) {
+    <mat-card class="notice">
+      <mat-icon color="primary" aria-hidden="true">layers_clear</mat-icon>
+      <div>
+        <p>None of your decks has levels yet.</p>
+        <p class="dim">
+          A deck gets levels when the text you paste on import has headings like "Level 3" between the cards.
+        </p>
+        <a mat-stroked-button [routerLink]="['/extract from url']">Import cards</a>
+      </div>
+    </mat-card>
+  } @else {
+    @if (setRows().length > 0) {
+      <section aria-labelledby="sets-heading">
+        <h2 id="sets-heading" class="section-title">Study sets</h2>
+        <mat-card>
+          <ul class="set-list">
+            @for (row of setRows(); track row.set.id) {
+              <li class="set-row" [class.unavailable]="!row.available">
+                <mat-icon color="primary" aria-hidden="true">layers</mat-icon>
+                <div class="set-text">
+                  <span class="set-name">{{ row.set.name }}</span>
+                  @if (row.available) {
+                    <span class="set-detail">{{ row.cards }} {{ row.cards === 1 ? 'card' : 'cards' }}
+                      · last opened {{ row.set.lastUsedAt | date:'MMM d' }}</span>
+                  } @else {
+                    <span class="set-detail">Not available: a deck or level it uses is no longer there.</span>
+                  }
+                </div>
+                <span class="set-actions">
+                  <button mat-icon-button
+                          (click)="adjust(row.set)"
+                          [disabled]="!row.available"
+                          matTooltip="Tick these levels, to change the selection"
+                          [attr.aria-label]="'Tick the levels of ' + row.set.name">
+                    <mat-icon>tune</mat-icon>
+                  </button>
+                  <button mat-icon-button
+                          (click)="studySet(row.set, 'learn')"
+                          [disabled]="!row.available"
+                          matTooltip="Learn this set"
+                          [attr.aria-label]="'Learn ' + row.set.name">
+                    <mat-icon>school</mat-icon>
+                  </button>
+                  <button mat-icon-button
+                          (click)="studySet(row.set, 'quiz')"
+                          [disabled]="!row.available"
+                          matTooltip="Quiz this set"
+                          [attr.aria-label]="'Quiz ' + row.set.name">
+                    <mat-icon>play_arrow</mat-icon>
+                  </button>
+                  <button mat-icon-button
+                          (click)="removeSet(row.set)"
+                          matTooltip="Remove from this list. Progress is kept."
+                          [attr.aria-label]="'Remove ' + row.set.name + ' from the list'">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </span>
+              </li>
+            }
+          </ul>
+        </mat-card>
+      </section>
+    }
+
+    <section aria-labelledby="levels-heading">
+      <h2 id="levels-heading" class="section-title">Pick levels</h2>
+      <mat-accordion multi>
+        @for (deck of decks(); track deck.deckId) {
+          <mat-expansion-panel [expanded]="true">
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                <mat-icon aria-hidden="true">folder</mat-icon>
+                {{ deck.name }}
+              </mat-panel-title>
+              <mat-panel-description>
+                {{ tickedIn(deck) }} of {{ deck.levels.length }} levels
+              </mat-panel-description>
+            </mat-expansion-panel-header>
+
+            <div class="deck-tools">
+              <button mat-button (click)="setDeckTicked(deck, true)"
+                      [disabled]="tickedIn(deck) === deck.levels.length">
+                Select all
+              </button>
+              <button mat-button (click)="setDeckTicked(deck, false)" [disabled]="tickedIn(deck) === 0">
+                Select none
+              </button>
+            </div>
+
+            <div class="level-grid" role="group" [attr.aria-label]="'Levels of ' + deck.name">
+              @for (level of deck.levels; track level.level) {
+                <mat-checkbox
+                  [checked]="isTicked(deck.deckId, level.level)"
+                  (change)="setTicked(deck.deckId, level.level, $event.checked)">
+                  Level {{ level.level }}
+                  <span class="count">{{ level.cards }} {{ level.cards === 1 ? 'card' : 'cards' }}</span>
+                </mat-checkbox>
+              }
+            </div>
+          </mat-expansion-panel>
+        }
+      </mat-accordion>
+
+      @if (withoutLevels() > 0) {
+        <p class="dim footnote">
+          {{ withoutLevels() }} of your decks {{ withoutLevels() === 1 ? 'has' : 'have' }} no levels
+          and {{ withoutLevels() === 1 ? 'is' : 'are' }} not listed. Open {{ withoutLevels() === 1 ? 'it' : 'them' }}
+          from the <a routerLink="/deckShelf">deck shelf</a>.
+        </p>
+      }
+      @if (failed() > 0) {
+        <p class="dim footnote" role="status">
+          {{ failed() }} {{ failed() === 1 ? 'deck' : 'decks' }} could not be loaded and
+          {{ failed() === 1 ? 'is' : 'are' }} missing here.
+        </p>
+      }
+    </section>
+
+    <div class="selection-bar">
+      <span class="selection-text" aria-live="polite">
+        @if (selection().length === 0) {
+          Tick the levels you want to study.
+        } @else if (!combinable()) {
+          These decks name their fields differently and cannot go into one set.
+        } @else {
+          {{ selection().length }} {{ selection().length === 1 ? 'level' : 'levels' }}
+          · {{ selectedCards() }} {{ selectedCards() === 1 ? 'card' : 'cards' }}
+        }
+      </span>
+      <button mat-button (click)="clear()" [disabled]="selection().length === 0">Clear</button>
+      <button mat-stroked-button (click)="study('learn')" [disabled]="!canStart()">
+        <mat-icon>school</mat-icon>
+        Learn
+      </button>
+      <button mat-flat-button (click)="study('quiz')" [disabled]="!canStart()">
+        <mat-icon>play_arrow</mat-icon>
+        Quiz
+      </button>
+    </div>
+  }
+</div>
