@@ -1,9 +1,9 @@
 package com.japangular.quizzingbydoing.backendspeed.config;
 
-import com.japangular.quizzingbydoing.backendspeed.infrastructure.kanjidict.exception.KanjiNotFoundException;
-import com.japangular.quizzingbydoing.backendspeed.persistence.deck.DuplicateDeckException;
-import com.japangular.quizzingbydoing.backendspeed.quizFeatures.exception.DeckNotFoundException;
-import com.japangular.quizzingbydoing.backendspeed.sourceFeatures.transcriptCards.exceptions.DuplicateTranscriptException;
+import com.japangular.quizzingbydoing.backendspeed.adapter.outbound.kanjidict.exception.KanjiNotFoundException;
+import com.japangular.quizzingbydoing.backendspeed.adapter.outbound.persistence.deck.DuplicateDeckException;
+import com.japangular.quizzingbydoing.backendspeed.core.quizFeatures.exception.DeckNotFoundException;
+import com.japangular.quizzingbydoing.backendspeed.core.sourceFeatures.transcriptCards.exceptions.DuplicateTranscriptException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;

@@ -23,10 +23,10 @@ import java.util.Map;
 @EnableTransactionManagement
 @EnableJpaRepositories(
     basePackages = {
-        "com.japangular.quizzingbydoing.backendspeed.persistence",
-        "com.japangular.quizzingbydoing.backendspeed.infrastructure.kanjidict.repository",
-        "com.japangular.quizzingbydoing.backendspeed.sourceFeatures.ankiParsing.repository",
-        "com.japangular.quizzingbydoing.backendspeed.sourceFeatures.transcriptCards.repositories",
+        "com.japangular.quizzingbydoing.backendspeed.adapter.outbound.persistence",
+        "com.japangular.quizzingbydoing.backendspeed.adapter.outbound.kanjidict.repository",
+        "com.japangular.quizzingbydoing.backendspeed.core.sourceFeatures.ankiParsing.repository",
+        "com.japangular.quizzingbydoing.backendspeed.core.sourceFeatures.transcriptCards.repositories",
     },
     entityManagerFactoryRef = "postgresqlEntityManagerFactory",
     transactionManagerRef = "postgresqlTransactionManager"
@@ -63,9 +63,9 @@ public class PostgreSQLDataSourceConfig {
     return builder
         .dataSource(dataSource)
         .packages(
-            "com.japangular.quizzingbydoing.backendspeed.infrastructure.kanjidict.entity",
-            "com.japangular.quizzingbydoing.backendspeed.sourceFeatures.ankiParsing.entity",
-            "com.japangular.quizzingbydoing.backendspeed.sourceFeatures.transcriptCards.entities"
+            "com.japangular.quizzingbydoing.backendspeed.adapter.outbound.kanjidict.entity",
+            "com.japangular.quizzingbydoing.backendspeed.core.sourceFeatures.ankiParsing.entity",
+            "com.japangular.quizzingbydoing.backendspeed.core.sourceFeatures.transcriptCards.entities"
         )
         .persistenceUnit("postgresql")
         .properties(hibernateProperties())
