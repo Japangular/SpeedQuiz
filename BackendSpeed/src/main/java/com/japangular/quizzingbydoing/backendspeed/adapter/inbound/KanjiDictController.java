@@ -3,7 +3,7 @@ package com.japangular.quizzingbydoing.backendspeed.adapter.inbound;
 import com.japangular.quizzingbydoing.backendspeed.adapter.outbound.kanjidict.dto.KanjiDTO;
 import com.japangular.quizzingbydoing.backendspeed.adapter.outbound.kanjidict.services.KanjiImportService;
 import com.japangular.quizzingbydoing.backendspeed.adapter.outbound.kanjidict.services.KanjiSearchService;
-import com.japangular.quizzingbydoing.backendspeed.adapter.outbound.kanjidict.services.MecabService;
+import com.japangular.quizzingbydoing.backendspeed.core.kanjiSearch.ParseSentence;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,7 +20,7 @@ import java.util.Map;
 public class KanjiDictController {
   private final KanjiImportService kanjiImportService;
   private final KanjiSearchService kanjiSearchService;
-  private final MecabService mecabService;
+  private final ParseSentence parseSentence;
 
   private static final Logger logger = LoggerFactory.getLogger(KanjiDictController.class);
 
@@ -39,9 +39,9 @@ public class KanjiDictController {
   }
 
   @GetMapping("/parseMecab")
-  public ResponseEntity<List<Map<String, Object>>> parseMecab(@RequestParam String k) {
+  public List<TokenResponse> parseMecab(@RequestParam String k) {
     logger.info("Kanji dict parseMecab started: {}", k);
-    List<Map<String, Object>> parsedData = mecabService.parseJapaneseToJson(k);
-    return ResponseEntity.ok(parsedData);
+    return parseSentence.parse(k).stream().map(TokenResponse::from).toList();
   }
+
 }

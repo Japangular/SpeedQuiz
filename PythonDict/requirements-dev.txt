@@ -1,0 +1,5 @@
+# PythonDict/requirements-dev.txt: local development and tests only, not in the image.
+-r requirements.txt
+pytest==9.2.0
+# FastAPI's TestClient; plain httpx now triggers a deprecation warning
+httpx2==2.16.0
