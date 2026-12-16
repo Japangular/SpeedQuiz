@@ -108,3 +108,14 @@
   justify-content: center;
   gap: .75rem;
 }
+
+:host, .learn-popout-host { --learn-surface: #f5f1fb; }
+
+.learn-popout-host.floating {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 1rem;
+  background: var(--learn-surface);
+}
+
+.popout-hint { text-align: center; opacity: .7; }

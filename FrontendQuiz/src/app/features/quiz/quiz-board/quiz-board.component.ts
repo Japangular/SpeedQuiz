@@ -165,6 +165,7 @@ export class QuizBoardComponent implements AfterViewInit, OnDestroy {
     this.resetSub?.unsubscribe();
     this.timer.setBoardActive(false);
     this.contextPanel.clear();
+    this.popout.close();
   }
 
   get flashMs(): number { return Math.max(1200, this.settings.hintAutoCloseSeconds() * 1000); }

@@ -1,6 +1,16 @@
-import {Component, computed, inject, signal, viewChildren} from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+  viewChildren
+} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {MatButton} from '@angular/material/button';
+import {MatButton, MatIconButton} from '@angular/material/button';
 import {MatButtonToggle, MatButtonToggleGroup} from '@angular/material/button-toggle';
 import {MatIcon} from '@angular/material/icon';
 import {MatProgressBar} from '@angular/material/progress-bar';
@@ -22,6 +32,7 @@ import {DEFAULT_LEARN_FLOW, isLearnFlow, LEARN_FLOWS, LearnFlow, learnFlowLabel,
 import {LearnArrival, quizDeckKey} from '../learn-navigation';
 import {LearnSlotComponent} from '../learn-slot/learn-slot.component';
 import {DeckLoaderService} from '../../study-sets/deck-loader.service';
+import {QuizPopoutService} from '../../quiz/popout/quiz-popout.service';
 
 const FLOW_KEY = 'learn_level_flow';
 
@@ -53,7 +64,7 @@ interface AnswerSlotView {
   standalone: true,
   imports: [
     DisplaySlotComponent, LearnSlotComponent,
-    MatButton, MatButtonToggleGroup, MatButtonToggle, MatIcon, MatProgressBar, MatTooltip, NgTemplateOutlet, RouterLink,
+    MatButton, MatButtonToggleGroup, MatButtonToggle, MatIcon, MatProgressBar, MatTooltip, NgTemplateOutlet, RouterLink, MatIconButton,
   ],
   templateUrl: './learn-board.component.html',
   styleUrl: './learn-board.component.css',
@@ -114,6 +125,11 @@ export class LearnBoardComponent {
     return length === 0 ? 0 : (this.index() / length) * 100;
   });
 
+  readonly popout = inject(QuizPopoutService);
+  // Signal query: the host sits inside @if/@else, so it doesn't exist at construction time.
+  private readonly popoutHost = viewChild<ElementRef<HTMLElement>>('popoutHost');
+
+
   private readonly slotRefs = viewChildren(LearnSlotComponent);
   private solvedFields = new Set<string>();
 
@@ -122,6 +138,7 @@ export class LearnBoardComponent {
       map(params => params.get('deckId')),
       filter((id): id is string => !!id),
       tap(() => {
+        this.popout.close();
         this.loading.set(true);
         this.error.set(null);
       }),
@@ -154,6 +171,15 @@ export class LearnBoardComponent {
       const start = arrival.startUid ? deck.indexOfUid(arrival.startUid) : -1;
       this.goTo(Math.max(start, 0));
     });
+
+
+    // The floating window holds this board's nodes, so it must not outlive the board.
+    inject(DestroyRef).onDestroy(() => this.popout.close());
+
+    // At the end of the deck, bring the board back: the end screen and its buttons stay in the page.
+    effect(() => {
+      if (this.finished() && this.popout.active()) this.popout.close();
+    });
   }
 
   setFlow(value: unknown): void {
@@ -168,6 +194,12 @@ export class LearnBoardComponent {
     this.goTo(0);
   }
 
+  togglePopout(): void {
+    const host = this.popoutHost()?.nativeElement;
+    if (this.popout.active()) this.popout.close();
+    else if (host) void this.popout.popOut(host);
+  }
+
   /**
    * Back to the quiz. When the quiz holds this deck, nothing is loaded: it is
    * exactly as it was left. Otherwise the deck goes into the quiz the same
@@ -175,6 +207,7 @@ export class LearnBoardComponent {
    * deck's saved position.
    */
   toQuiz(): void {
+    if (this.popout.active()) this.popout.close();
     if (!this.quizHoldsDeck() && this.content) {
       try {
         localStorage.setItem(LAST_DECK_KEY, JSON.stringify({deckId: this.deckId(), deckName: this.deckName()}));

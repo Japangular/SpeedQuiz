@@ -54,6 +54,9 @@ export class QuizSettingsService {
    */
   readonly cardOrder = signal<CardOrderMode>(DEFAULT_CARD_ORDER);
 
+  /** Last size of the floating window (inner px). null: derive from zoom. Global, not per deck. */
+  readonly popoutSize = this.persisted<{width: number; height: number} | null>('quiz_popout_size', null);
+
   private deckId: string | null = null;
 
   constructor() {

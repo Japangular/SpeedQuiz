@@ -23,6 +23,12 @@
         </span>
       }
       <button mat-button (click)="startOver()">Start over</button>
+      @if (popout.isSupported) {
+        <button mat-icon-button (click)="togglePopout()"
+                [matTooltip]="popout.active() ? 'Bring Learn back' : 'Float quiz over other windows'">
+          <mat-icon>{{ popout.active() ? 'close_fullscreen' : 'picture_in_picture_alt' }}</mat-icon>
+        </button>
+      }
       <ng-container *ngTemplateOutlet="quizSwitch" />
     </header>
     <mat-progress-bar mode="determinate" [value]="progress()" aria-hidden="true" />
@@ -42,26 +48,33 @@
       </div>
     }
 
-    <p class="announcement" aria-live="polite">{{ announcement() }}</p>
-
-    @if (card()) {
-      <div class="card">
-        @for (slot of questionSlots(); track $index) {
-          <app-display-slot [value]="slot.value" [renderHint]="slot.renderHint" [fieldName]="slot.fieldName" />
-        }
-
-        <div class="answers">
-          @for (a of answerSlots(); track a.key; let first = $first) {
-            <app-learn-slot
-              [answer]="a.slot.value"
-              [fieldName]="a.field"
-              [propertyType]="a.slot.propertyType"
-              [autofocus]="first"
-              (solved)="onSolved(a.field)" />
+    <div #popoutHost class="learn-popout-host" [class.floating]="popout.active()">
+      <p class="announcement" aria-live="polite">{{ announcement() }}</p>
+      @if (card()) {
+        <div class="card">
+          @for (slot of questionSlots(); track $index) {
+            <app-display-slot [value]="slot.value" [renderHint]="slot.renderHint" [fieldName]="slot.fieldName" />
           }
+
+          <div class="answers">
+            @for (a of answerSlots(); track a.key; let first = $first) {
+              <app-learn-slot
+                [answer]="a.slot.value"
+                [fieldName]="a.field"
+                [propertyType]="a.slot.propertyType"
+                [autofocus]="first"
+                (solved)="onSolved(a.field)" />
+            }
+          </div>
         </div>
-      </div>
-    } @else if (finished()) {
+      }
+    </div>
+
+    @if (popout.active()) {
+      <p class="popout-hint">Learn is floating in its own window.</p>
+    }
+
+    @if (finished()) {
       <div class="end-state">
         <mat-icon class="end-icon" aria-hidden="true">task_alt</mat-icon>
         <p>You've reached the end of the deck.</p>

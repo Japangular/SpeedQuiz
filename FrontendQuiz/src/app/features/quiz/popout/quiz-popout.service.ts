@@ -83,10 +83,7 @@ export class QuizPopoutService {
     // Open at a size matching the remembered zoom, so the quiz reappears
     // as big as the user last had it.
     const zoom = this.clamp(this.settings.popoutZoom());
-    const pip = await window.documentPictureInPicture!.requestWindow({
-      width: Math.round(BASE_WIDTH * zoom),
-      height: Math.round(BASE_HEIGHT * zoom),
-    });
+    const pip = await window.documentPictureInPicture!.requestWindow(this.initialSize(zoom));
     this.pipWindow = pip;
 
     for (const node of Array.from(document.head.querySelectorAll('style, link[rel="stylesheet"]'))) {
@@ -126,6 +123,10 @@ export class QuizPopoutService {
     element.querySelector<HTMLInputElement>('input')?.focus();
 
     pip.addEventListener('pagehide', () => this.restore(), {once: true});
+    pip.addEventListener('resize', () => {
+      this.setZoom(pip.innerWidth / this.contentBaseWidth);
+      this.settings.popoutSize.set({width: pip.innerWidth, height: pip.innerHeight});
+    });
     pip.document.addEventListener('keydown', e => this.keydown.next(e));
   }
 
@@ -152,5 +153,11 @@ export class QuizPopoutService {
     this.poppedElement = null;
     this.pipWindow = null;
     this.active.set(false);
+  }
+
+  /** The size the user last left it at; on first use, the base size at the remembered zoom. */
+  private initialSize(zoom: number): {width: number; height: number} {
+    return this.settings.popoutSize()
+      ?? {width: Math.round(BASE_WIDTH * zoom), height: Math.round(BASE_HEIGHT * zoom)};
   }
 }
